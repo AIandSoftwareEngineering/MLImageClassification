@@ -2,11 +2,11 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.ML;
+using Microsoft.OpenApi.Models;
 using Microsoft.ML.Data;
 using System.Drawing;
 using System.IO;
 using System.Threading.Tasks;
-using Microsoft.OpenApi;
 
 // Configure app
 var builder = WebApplication.CreateBuilder(args);
@@ -19,19 +19,18 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo { Title = "My API", Description = "Docs for my API", Version = "v1" });
 });
-
 var app = builder.Build();
 
-// Serve Swagger UI at application root ("/")
 app.UseSwagger();
-app.UseSwaggerUI(c =>
-{
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "My API V1");
-    c.RoutePrefix = string.Empty; // serve Swagger UI at "/"
-});
 
-// Optional: redirect root to swagger (safe fallback)
-app.MapGet("/", () => Results.Redirect("/"));
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "My API V1");
+    });
+}
 
 
 // Define prediction route & handler
