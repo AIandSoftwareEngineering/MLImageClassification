@@ -25,18 +25,26 @@ C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensio
 
 2. **Copy the missing DLLs by hand.** This changes your Visual Studio install, so do it only if option 1 doesn't help. It needs an administrator PowerShell.
 
-   Get the `Microsoft.CodeAnalysis.Common` and `Microsoft.CodeAnalysis.CSharp` packages, version **5.0.0** (the version in the service's `Microsoft.ML.ModelBuilder.AutoMLService.deps.json`). If they aren't already in `%USERPROFILE%\.nuget\packages`, restore any project that references them, or download them from nuget.org. Then run:
+   You need these packages: `Microsoft.CodeAnalysis.Common`, `Microsoft.CodeAnalysis.CSharp`, `Microsoft.CodeAnalysis.Workspaces.Common` and `Microsoft.CodeAnalysis.CSharp.Workspaces`, all version **5.0.0**, and the `System.Composition.*` packages, version **9.0.0**. These are the versions listed in the service's `Microsoft.ML.ModelBuilder.AutoMLService.deps.json`. If they aren't already in `%USERPROFILE%\.nuget\packages`, restore any project that references them, or download them from nuget.org. Then run:
 
    ```powershell
    $n = "$env:USERPROFILE\.nuget\packages"
    $d = "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\ModelBuilder\AutoMLService"
+   # Needed for training
    Copy-Item "$n\microsoft.codeanalysis.common\5.0.0\lib\net9.0\Microsoft.CodeAnalysis.dll" $d -Force
    Copy-Item "$n\microsoft.codeanalysis.csharp\5.0.0\lib\net9.0\Microsoft.CodeAnalysis.CSharp.dll" $d -Force
+   # Needed for code generation after training ("Could not load ... Microsoft.CodeAnalysis.Workspaces, Version=5.0.0.0")
+   Copy-Item "$n\microsoft.codeanalysis.workspaces.common\5.0.0\lib\net9.0\Microsoft.CodeAnalysis.Workspaces.dll" $d -Force
+   Copy-Item "$n\microsoft.codeanalysis.csharp.workspaces\5.0.0\lib\net9.0\Microsoft.CodeAnalysis.CSharp.Workspaces.dll" $d -Force
+   foreach ($p in 'attributedmodel','convention','hosting','runtime','typedparts') {
+       Copy-Item "$n\system.composition.$p\9.0.0\lib\net9.0\System.Composition.*.dll" $d -Force
+   }
    ```
 
    Then **close Visual Studio completely**, open it again, and train. The old AutoML service process doesn't load the new files while it's running.
 
-   - If the log then shows a similar error for another assembly (for example `Microsoft.CodeAnalysis.Workspaces`), copy that DLL from its 5.0.0 package in the same way.
+   - If you only copy the first two DLLs, training works, but generating the consumption code, or clicking **Add to solution** on the Consume tab, fails with a missing `Microsoft.CodeAnalysis.Workspaces` error.
+   - If the log shows a similar error for another assembly, copy that DLL in the same way. Use the package and version listed for it in `deps.json`.
    - A Visual Studio update or repair may delete these files. If the update didn't fix Model Builder, copy them again.
    - If your edition isn't Community, replace `Community` in the path (for example with `Professional` or `Enterprise`).
 
