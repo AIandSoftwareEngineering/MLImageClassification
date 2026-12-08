@@ -3,7 +3,7 @@
   "DataSource": {
     "Type": "Folder",
     "Version": 1,
-    "FolderPath": "C:\\Users\\AdrianKrześniak\\source\\repos\\MLImageClassification\\MLImageClassification\\DataSet\\flower_photos"
+    "FolderPath": "C:\\repos\\MLdotNet\\MLImageClassification\\MLImageClassification\\DataSet\\flower_photos"
   },
   "Environment": {
     "Type": "LocalCPU",
