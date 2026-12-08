@@ -44,6 +44,16 @@ C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensio
    Then **close Visual Studio completely**, open it again, and train. The old AutoML service process doesn't load the new files while it's running.
 
    - If you only copy the first two DLLs, training works, but generating the consumption code, or clicking **Add to solution** on the Consume tab, fails with a missing `Microsoft.CodeAnalysis.Workspaces` error.
+   - Generating the console app also needs `Microsoft.VisualStudio.Services.Common, Version=20.0.0.0`. Without it, **Add to solution** fails. Visual Studio's own copies of this DLL target .NET Framework, so use the netstandard2.0 build from nuget.org instead:
+
+     ```powershell
+     $t = "$env:TEMP\vsservices"; New-Item -ItemType Directory -Force $t | Out-Null
+     foreach ($p in 'microsoft.visualstudio.services.client','microsoft.visualstudio.services.interactiveclient') {
+         Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/$p/20.256.0-preview/$p.20.256.0-preview.nupkg" -OutFile "$t\$p.zip"
+         Expand-Archive "$t\$p.zip" "$t\$p" -Force
+         Copy-Item "$t\$p\lib\netstandard2.0\*.dll" $d -Force
+     }
+     ```
    - If the log shows a similar error for another assembly, copy that DLL in the same way. Use the package and version listed for it in `deps.json`.
    - A Visual Studio update or repair may delete these files. If the update didn't fix Model Builder, copy them again.
    - If your edition isn't Community, replace `Community` in the path (for example with `Professional` or `Enterprise`).
