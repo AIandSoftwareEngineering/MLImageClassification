@@ -5,7 +5,7 @@ using MLImageClassification_ConsoleApp;
 using System.IO;
 
 // Create single instance of sample data from first line of dataset for model input
-var imageBytes = File.ReadAllBytes(@"C:\Users\AdrianKrześniak\source\repos\MLImageClassification\MLImageClassification\DataSet\flower_photos\daisy\100080576_f52e8ee070_n.jpg");
+var imageBytes = File.ReadAllBytes(@"C:\repos\MLdotNet\MLImageClassification\MLImageClassification\DataSet\flower_photos\daisy\100080576_f52e8ee070_n.jpg");
 MLImageClassification.ModelInput sampleData = new MLImageClassification.ModelInput()
 {
     ImageSource = imageBytes,
