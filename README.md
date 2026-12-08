@@ -47,4 +47,11 @@ C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensio
    mlnet image-classification --dataset "<path to image folder>" --name MLImageClassification
    ```
 
+   If `dotnet tool install` fails with *"Command 'mlnet' conflicts with an existing command from another tool"*, the old `mlnet` package is installed. It needs .NET Core 3.1, so running it fails with *"You must install or update .NET"*. Check what's installed with `dotnet tool list -g`, remove the old package, and install again:
+
+   ```powershell
+   dotnet tool uninstall -g mlnet
+   dotnet tool install -g mlnet-win-x64
+   ```
+
    The image folder must contain one subfolder per class (the folder name is the label).
